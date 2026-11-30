@@ -33,7 +33,7 @@ export async function decideReply(input: {
   const quizContext = input.quiz
     ? input.quiz.answerRevealed
       ? `This is a quiz post. The answer HAS been revealed: ${input.quiz.correct}. ${input.quiz.explanation ?? ""}`
-      : `This is a quiz post. The answer has NOT been revealed yet. (For your eyes only: ${input.quiz.correct})`
+      : "This is a quiz post. The answer has NOT been revealed yet."
     : "This is a regular post.";
 
   const prompt = `POST:\n${input.postText}\n\n${quizContext}\n\nCOMMENT by ${input.author}:\n${input.comment}`;

@@ -1,0 +1,3 @@
+⏰ আর {{minutesLeft}} মিনিট পর শুরু: {{subject}}
+📅 {{date}}, {{time}}
+🔗 {{url}}

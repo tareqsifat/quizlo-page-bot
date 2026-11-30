@@ -15,7 +15,7 @@ console.log(`${queue.length} comment(s) waiting.\n[y] post draft  [e] edit then 
 
 for (const c of queue) {
   console.log("─".repeat(60));
-  console.log(`${c.status === "flagged" ? "⚠ FLAGGED" : "Draft"}  ·  ${c.author}`);
+  console.log(`${c.status === "flagged" ? "⚠ FLAGGED" : c.status === "error" ? "✗ FAILED" : "Draft"}  ·  ${c.author}`);
   console.log(`Comment: ${c.message}`);
   if (c.reason) console.log(`Why:     ${c.reason}`);
   console.log(`Reply:   ${c.draft ?? "(no draft — write one with [e])"}`);
