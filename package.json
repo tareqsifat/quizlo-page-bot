@@ -4,11 +4,12 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "tsx --test test/*.test.ts",
     "start": "tsx src/run.ts",
     "review": "tsx src/review.ts",
     "post-now": "tsx src/run.ts --post-now",
     "check": "tsx src/run.ts --check",
+    "preview": "tsx src/preview.ts",
     "typecheck": "tsc --noEmit"
   },
   "keywords": [],

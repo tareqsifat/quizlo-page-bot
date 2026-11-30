@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { config } from "./config.js";
+import { render } from "./templates.js";
+import { bn, bnTime, dhakaDate } from "./time.js";
 
 export interface Question {
   question: string;
@@ -7,10 +9,10 @@ export interface Question {
   answer: number; // 0-based index into options
   explanation?: string;
   source?: string; // e.g. "৪৫তম বিসিএস প্রিলি"
+  subject?: string;
 }
 
 const LABELS = ["ক", "খ", "গ", "ঘ", "ঙ"];
-const bnDigits = (n: number) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
 
 export function loadQuestions(): Question[] {
   const raw = JSON.parse(readFileSync(config.questionsFile, "utf8"));
@@ -23,35 +25,36 @@ export function loadQuestions(): Question[] {
   return raw;
 }
 
-export function pickNext(questions: Question[], used: number[]): number {
-  const usedSet = new Set(used);
-  const unused = questions.map((_, i) => i).filter((i) => !usedSet.has(i));
+/** A random unused question, from a different subject than the last one when possible. */
+export function pickNext(questions: Question[], used: { question: string; subject?: string }[]): Question {
+  const usedSet = new Set(used.map((q) => q.question));
+  const unused = questions.filter((q) => !usedSet.has(q.question));
   if (unused.length === 0) throw new Error("All questions have been posted. Add more to the questions file.");
-  return unused[Math.floor(Math.random() * unused.length)];
+  const lastSubject = used.at(-1)?.subject;
+  const other = lastSubject ? unused.filter((q) => q.subject !== lastSubject) : [];
+  const pool = other.length ? other : unused;
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
 export function correctLabel(q: Question): string {
   return `${LABELS[q.answer]}) ${q.options[q.answer]}`;
 }
 
-export function formatQuizPost(q: Question, revealHours: number): string {
-  const opts = q.options.map((o, i) => `${LABELS[i]}) ${o}`).join("\n");
-  return [
-    `📝 আজকের প্রশ্ন${q.source ? ` (${q.source})` : ""}`,
-    "",
-    q.question,
-    "",
-    opts,
-    "",
-    `আপনার উত্তর কমেন্টে লিখুন। সঠিক উত্তর ${bnDigits(revealHours)} ঘণ্টা পরে কমেন্টে দেওয়া হবে।`,
-    config.appLink ? `\nপ্রতিদিন এমন প্র্যাকটিস করতে: ${config.appLink}` : "",
-  ]
-    .join("\n")
-    .trim();
+/** The question post. `postedAt` fixes the time the answer is promised for. */
+export function formatQuizPost(q: Question, postedAt: number, revealHours = config.revealAfterHours): string {
+  const revealAt = postedAt + revealHours * 3600;
+  const tomorrow = dhakaDate(revealAt) === dhakaDate(postedAt) ? "" : "আগামীকাল ";
+  return render("question", {
+    subject: q.subject || "বিসিএস প্রস্তুতি",
+    source: q.source ?? "",
+    question: q.question,
+    options: q.options.map((o, i) => `${LABELS[i]}) ${o}`).join("\n"),
+    revealTime: `${tomorrow}${bnTime(revealAt)}`,
+    revealHours: bn(revealHours),
+    appLink: config.appLink,
+  });
 }
 
 export function formatReveal(q: Question): string {
-  return [`✅ সঠিক উত্তর: ${correctLabel(q)}`, q.explanation ? `\n${q.explanation}` : "", "\nযারা ঠিক করেছেন, অভিনন্দন!"]
-    .join("")
-    .trim();
+  return render("answer", { answer: correctLabel(q), explanation: q.explanation ?? "", appLink: config.appLink });
 }

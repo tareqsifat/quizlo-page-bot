@@ -2,8 +2,10 @@
 
 Runs Quizlo's Facebook **Page** (not the group):
 
-- **Daily quiz post** at a set time (Dhaka), picked from your question bank, never repeating
-- **Answer reveal** as a comment N hours later
+- **Up to three posts a day** (Dhaka time): a question from your bank (12:30), the daily quiz schedule (17:00) and participant counts (22:45). A reminder post is available but off
+- **Post wording** lives in [`templates/`](templates/README.md); edit it without touching code
+- **Answer reveal** as a comment N hours after each question
+- Missed posts are published if still useful. See `GUIDE.md`
 - **Comment replies** written by Claude in the commenter's language (Bangla / Banglish / English)
   - `approve` mode (default): Claude drafts, you approve in the terminal with `npm run review`
   - `auto` mode: Claude replies directly
@@ -48,8 +50,9 @@ Should print ✓ for token, questions and post access.
 
 ### 5. Try one post, then run
 ```bash
-npm run post-now   # posts today's quiz immediately
-npm start          # keeps running: daily quiz, reveal, comment handling
+npm run preview    # shows today's posts, publishes nothing
+npm run post-now   # publishes a question immediately
+npm start          # keeps running: timed posts, reveals, comment handling
 ```
 In another terminal, whenever you have a minute:
 ```bash
@@ -88,9 +91,13 @@ Each comment is one short Haiku call. A few hundred comments a month should sit 
 | File | What it does |
 |---|---|
 | `src/run.ts` | Main loop, `--check`, `--post-now` |
-| `src/jobs.ts` | Daily post, reveal, comment polling |
+| `src/preview.ts` | Prints today's posts without publishing |
+| `src/schedule.ts` | Time slots and daily quiz post wording |
+| `src/dailyQuiz.ts` | Reads quizzes from the public API |
+| `src/jobs.ts` | Publishing, reveals, comment polling |
 | `src/claude.ts` | Reply prompt + decision parsing (edit the tone rules here) |
 | `src/facebook.ts` | Graph API calls |
 | `src/review.ts` | Terminal approval queue |
-| `src/quiz.ts` | Question loading and post text (edit wording here) |
+| `src/quiz.ts` | Question loading and question post wording |
+| `src/time.ts` | Dhaka time and Bangla digits |
 | `src/db.ts` | SQLite state in `data/bot.sqlite` |
