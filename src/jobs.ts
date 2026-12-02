@@ -2,7 +2,9 @@ import { config } from "./config.js";
 import { comments, meta, posts } from "./db.js";
 import { fb } from "./facebook.js";
 import { decideReply } from "./claude.js";
+import { renderStoryImage } from "./story.js";
 import { fetchQuizzes } from "./dailyQuiz.js";
+import { dhakaDate } from "./time.js";
 import { buildPost, dueSlots, type Slot } from "./schedule.js";
 import { correctLabel, formatReveal, loadQuestions, pickNext, formatQuizPost, type Question } from "./quiz.js";
 
@@ -37,6 +39,14 @@ export async function publishDue(now = Math.floor(Date.now() / 1000)) {
         await publish(slot, formatQuizPost(q, now), now, q);
         return;
       }
+      if (slot.kind === "story") {
+        const json = posts.questionOn(slot.date);
+        if (!json) continue; // today's question is not out yet; try again on the next tick
+        const { post_id } = await fb.publishStory(await renderStoryImage(JSON.parse(json)));
+        posts.posted({ slotKey: slot.key, kind: slot.kind, dueAt: slot.dueAt, postId: post_id ?? "story", at: now });
+        log(`Posted story ${slot.key} as ${post_id}`);
+        return;
+      }
       const result = buildPost(slot.kind, await fetchQuizzes(slot.date), slot.date, now);
       if ("wait" in result) continue; // try again on the next tick
       if ("skip" in result) {
@@ -62,6 +72,14 @@ export async function postQuestionNow(now = Math.floor(Date.now() / 1000)) {
     now,
     q,
   );
+}
+
+/** Publishes today's question as a Story immediately (`npm run story-now`). */
+export async function postStoryNow() {
+  const json = posts.questionOn(dhakaDate(Date.now() / 1000));
+  if (!json) throw new Error("No question has been posted today; run post-now first");
+  const r = await fb.publishStory(await renderStoryImage(JSON.parse(json)));
+  log(`Posted story as ${r.post_id}`);
 }
 
 export async function revealAnswers(now = Math.floor(Date.now() / 1000)) {

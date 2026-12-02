@@ -76,6 +76,15 @@ export const posts = {
     db
       .prepare("SELECT * FROM posts WHERE kind = 'question' AND status = 'posted' AND revealed = 0 AND posted_at <= ?")
       .all(before) as PostRow[],
+  /** The question posted in a Dhaka date's question slot (the latest, if there were several). */
+  questionOn: (date: string) =>
+    (
+      db
+        .prepare(
+          "SELECT question_json FROM posts WHERE slot_key LIKE ? AND kind = 'question' AND status = 'posted' ORDER BY posted_at DESC LIMIT 1",
+        )
+        .get(`${date}|question|%`) as { question_json: string } | undefined
+    )?.question_json,
   questionByPostId: (postId: string) =>
     db.prepare("SELECT * FROM posts WHERE post_id = ? AND kind = 'question'").get(postId) as PostRow | undefined,
   markRevealed: (postId: string) => db.prepare("UPDATE posts SET revealed = 1 WHERE post_id = ?").run(postId),

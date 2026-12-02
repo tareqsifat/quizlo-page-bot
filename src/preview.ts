@@ -22,6 +22,10 @@ for (const slot of slotsFor(date)) {
     console.log(formatReveal(questions[0]));
     continue;
   }
+  if (slot.kind === "story") {
+    console.log("(Story: today's question as a 1080x1920 image, posted after the question)");
+    continue;
+  }
   // The wrap-up is only built after the quizzes close, so preview it as of its own time.
   const result = buildPost(slot.kind, quizzes, date, slot.dueAt);
   console.log("text" in result ? result.text : `(no post: ${"skip" in result ? result.skip : result.wait})`);

@@ -3,7 +3,7 @@ import type { DailyQuiz } from "./dailyQuiz.js";
 import { render } from "./templates.js";
 import { bn, bnTime, dhakaDate, dhakaUnix } from "./time.js";
 
-export type Kind = "question" | "schedule" | "reminder" | "wrapup";
+export type Kind = "question" | "schedule" | "reminder" | "wrapup" | "story";
 
 export interface Slot {
   key: string;
@@ -15,6 +15,7 @@ export interface Slot {
 export function slotsFor(date: string): Slot[] {
   const times: [Kind, string][] = [
     ...config.questionTimes.map((t): [Kind, string] => ["question", t]),
+    ["story", config.storyTime],
     ["schedule", config.scheduleTime],
     ["reminder", config.reminderTime],
     ["wrapup", config.wrapupTime],
@@ -35,7 +36,7 @@ export function dueSlots(now: number, startedAt: number): Slot[] {
 export type Built = { text: string } | { wait: string } | { skip: string };
 
 /** The text of a daily quiz post, or why there is none (yet). */
-export function buildPost(kind: Exclude<Kind, "question">, quizzes: DailyQuiz[], date: string, now: number): Built {
+export function buildPost(kind: Exclude<Kind, "question" | "story">, quizzes: DailyQuiz[], date: string, now: number): Built {
   if (quizzes.length === 0) return { wait: "no quizzes published for this date yet" };
 
   if (kind === "schedule") {

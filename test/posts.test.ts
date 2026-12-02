@@ -16,6 +16,7 @@ Object.assign(process.env, {
   SCHEDULE_TIME: "17:00",
   REMINDER_TIME: "off",
   WRAPUP_TIME: "22:45",
+  STORY_TIME: "12:35",
   REVEAL_AFTER_HOURS: "8",
 });
 const { formatQuizPost, formatReveal } = await import("../src/quiz.js");
@@ -56,7 +57,7 @@ test("the schedule lists only quizzes still to start", () => {
 });
 
 test("a switched-off slot is not scheduled", () => {
-  assert.deepEqual(slotsFor("2026-11-30").map((s) => s.kind), ["question", "schedule", "wrapup"]);
+  assert.deepEqual(slotsFor("2026-11-30").map((s) => s.kind), ["question", "story", "schedule", "wrapup"]);
 });
 
 test("times drop :00", () => {
