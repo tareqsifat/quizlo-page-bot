@@ -1,6 +1,6 @@
 import { config } from "./config.js";
 import { fb } from "./facebook.js";
-import { pollComments, postQuestionNow, publishDue, revealAnswers } from "./jobs.js";
+import { pollComments, postQuestionNow, postStoryNow, publishDue, revealAnswers } from "./jobs.js";
 import { loadQuestions } from "./quiz.js";
 import { checkTemplates } from "./templates.js";
 
@@ -34,12 +34,17 @@ if (args.includes("--post-now")) {
   process.exit(0);
 }
 
+if (args.includes("--story-now")) {
+  await postStoryNow();
+  process.exit(0);
+}
+
 // Warn at start, but keep running: one broken template must not stop reveals and replies.
 await safe("templates", async () => checkTemplates());
 
 console.log(
   `Quizlo Page bot running. Mode: ${config.replyMode}. Times (Dhaka): questions ${config.questionTimes.join(", ")}, ` +
-    `schedule ${config.scheduleTime}, reminder ${config.reminderTime}, wrap-up ${config.wrapupTime}.`,
+    `story ${config.storyTime}, schedule ${config.scheduleTime}, reminder ${config.reminderTime}, wrap-up ${config.wrapupTime}.`,
 );
 
 /** Runs a job now and then on a timer, never overlapping itself. */
@@ -59,4 +64,4 @@ await every(1, async () => {
   await safe("posts", () => publishDue());
   await safe("reveal", () => revealAnswers());
 });
-await every(config.pollMinutes, () => safe("comments", pollComments));
+if (config.replyMode !== "off") await every(config.pollMinutes, () => safe("comments", pollComments));

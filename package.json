@@ -8,6 +8,7 @@
     "start": "tsx src/run.ts",
     "review": "tsx src/review.ts",
     "post-now": "tsx src/run.ts --post-now",
+    "story-now": "tsx src/run.ts --story-now",
     "check": "tsx src/run.ts --check",
     "preview": "tsx src/preview.ts",
     "typecheck": "tsc --noEmit"

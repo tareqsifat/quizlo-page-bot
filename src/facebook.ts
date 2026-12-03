@@ -22,6 +22,20 @@ async function graph<T>(method: "GET" | "POST", path: string, params: Record<str
   return json as T;
 }
 
+/** Multipart POST, for uploading an image. */
+async function upload<T>(path: string, fields: Record<string, string>, file: { name: string; data: Buffer }): Promise<T> {
+  const form = new FormData();
+  for (const [k, v] of Object.entries({ ...fields, access_token: config.pageToken })) form.set(k, v);
+  form.set("source", new Blob([new Uint8Array(file.data)], { type: "image/png" }), file.name);
+  const res = await fetch(`${BASE}/${path}`, { method: "POST", body: form });
+  const json = (await res.json()) as any;
+  if (!res.ok || json.error) {
+    const e = json.error ?? {};
+    throw new Error(`Graph API POST ${path}: ${e.message ?? res.status} (code ${e.code ?? "?"})`);
+  }
+  return json as T;
+}
+
 export interface FbComment {
   id: string;
   message?: string;
@@ -35,6 +49,12 @@ export const fb = {
 
   publishPost: (message: string) =>
     graph<{ id: string }>("POST", `${config.pageId}/feed`, { message }),
+
+  /** Publishes a 24-hour photo Story: upload the photo unpublished, then attach it as a Story. */
+  publishStory: async (png: Buffer) => {
+    const photo = await upload<{ id: string }>(`${config.pageId}/photos`, { published: "false" }, { name: "story.png", data: png });
+    return graph<{ success: boolean; post_id?: string }>("POST", `${config.pageId}/photo_stories`, { photo_id: photo.id });
+  },
 
   recentPosts: (limit: number) =>
     graph<{ data: { id: string; message?: string }[] }>("GET", `${config.pageId}/posts`, {

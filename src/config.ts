@@ -13,13 +13,17 @@ export const config = {
 
   // "approve" = Claude drafts, you approve with `npm run review`
   // "auto"    = Claude replies directly (switch only after you trust it)
-  replyMode: (process.env.REPLY_MODE ?? "approve") as "approve" | "auto",
+  // "off"     = comments are not read at all and Claude is never called
+  replyMode: (process.env.REPLY_MODE ?? "approve") as "approve" | "auto" | "off",
   claudeModel: process.env.CLAUDE_MODEL ?? "haiku",
 
-  // All times are Asia/Dhaka, HH:MM. SCHEDULE_, REMINDER_ and WRAPUP_TIME also take "off".
+  // All times are Asia/Dhaka, HH:MM. SCHEDULE_, REMINDER_, STORY_ and WRAPUP_TIME also take "off".
   questionTimes: (process.env.QUESTION_TIMES ?? "12:30").split(",").map((t) => t.trim()),
   scheduleTime: process.env.SCHEDULE_TIME ?? "17:00",
   reminderTime: process.env.REMINDER_TIME ?? "off",
+  // The Facebook Story (a 24-hour image of today's question). Needs the question post to be out first.
+  storyTime: process.env.STORY_TIME ?? "12:35",
+  imageGenDir: process.env.IMAGE_GEN_DIR ?? "../quizlo-image-gen",
   wrapupTime: process.env.WRAPUP_TIME ?? "22:45",
   catchupHours: Number(process.env.CATCHUP_HOURS ?? 6),
   gapMinutes: Number(process.env.GAP_MINUTES ?? 5),
@@ -39,11 +43,11 @@ export const config = {
   dbFile: process.env.DB_FILE ?? "data/bot.sqlite",
 };
 
-const optionalTimes = [config.scheduleTime, config.reminderTime, config.wrapupTime].filter((t) => t !== "off");
+const optionalTimes = [config.scheduleTime, config.reminderTime, config.wrapupTime, config.storyTime].filter((t) => t !== "off");
 for (const t of [...config.questionTimes, ...optionalTimes]) {
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) throw new Error(`Bad time "${t}" in .env (use HH:MM, 24-hour)`);
 }
 
-if (!["approve", "auto"].includes(config.replyMode)) {
-  throw new Error(`REPLY_MODE must be "approve" or "auto"`);
+if (!["approve", "auto", "off"].includes(config.replyMode)) {
+  throw new Error(`REPLY_MODE must be "approve", "auto" or "off"`);
 }
