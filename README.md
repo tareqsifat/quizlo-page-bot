@@ -1,5 +1,10 @@
 # Quizlo Page Bot
 
+> **Moved to the server.** Posting (question, quiz schedule, wrap-up, answer comments) now runs inside
+> `quizlo_backend` and is managed from the admin panel under *Social Media*; see `quizlo_infra/SOCIAL_MEDIA.md`.
+> Do not run this bot's posting and the backend's at the same time: the page gets every post twice.
+> The daily Story image and Claude comment replies are not ported and still live only here.
+
 Runs Quizlo's Facebook **Page** (not the group):
 
 - **Up to three posts a day** (Dhaka time): a question from your bank (12:30), the daily quiz schedule (17:00) and participant counts (22:45). A reminder post is available but off
