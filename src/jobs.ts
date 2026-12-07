@@ -26,12 +26,17 @@ async function publish(slot: Slot, text: string, now: number, question?: Questio
   log(`Posted ${slot.key} as ${id}`);
 }
 
-/** The schedule: a picture of tonight's quizzes with the text as caption, then the link as the first comment. */
+/** The schedule: a picture of tonight's quizzes with the text as caption (plain text if the picture cannot be drawn), then the link as the first comment. */
 async function publishScheduleWithImage(slot: Slot, post: { text: string; image?: { rows: ScheduleRow[] }; comment?: string }, now: number) {
-  // Drawn before anything is published: no picture, no post (the next tick tries again).
-  const png = await renderScheduleImage(post.image!.rows, scheduleStyle(slot.date));
-  const r = await fb.publishPhoto(png, post.text);
-  const id = r.post_id ?? r.id;
+  // A picture is a bonus, never a reason to miss the post: if it cannot be drawn, the text goes out alone.
+  let png: Buffer | undefined;
+  try {
+    png = await renderScheduleImage(post.image!.rows, scheduleStyle(slot.date));
+  } catch (err) {
+    log(`[${slot.key}] picture not drawn, posting the text only: ${message(err)}`);
+  }
+  const r = png ? await fb.publishPhoto(png, post.text) : await fb.publishPost(post.text);
+  const id = ("post_id" in r ? r.post_id : undefined) ?? r.id;
   posts.posted({ slotKey: slot.key, kind: slot.kind, dueAt: slot.dueAt, postId: id, at: now });
   log(`Posted ${slot.key} as ${id}`);
   for (let attempt = 1; post.comment; attempt++) {
