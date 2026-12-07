@@ -35,8 +35,13 @@ async function publishScheduleWithImage(slot: Slot, post: { text: string; image?
   } catch (err) {
     log(`[${slot.key}] picture not drawn, posting the text only: ${message(err)}`);
   }
-  const r = png ? await fb.publishPhoto(png, post.text) : await fb.publishPost(post.text);
-  const id = ("post_id" in r ? r.post_id : undefined) ?? r.id;
+  let id: string;
+  if (png) {
+    const r = await fb.publishPhoto(png, post.text);
+    id = r.post_id ?? r.id;
+  } else {
+    id = (await fb.publishPost(post.text)).id;
+  }
   posts.posted({ slotKey: slot.key, kind: slot.kind, dueAt: slot.dueAt, postId: id, at: now });
   log(`Posted ${slot.key} as ${id}`);
   for (let attempt = 1; post.comment; attempt++) {
