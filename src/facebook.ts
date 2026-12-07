@@ -50,6 +50,10 @@ export const fb = {
   publishPost: (message: string) =>
     graph<{ id: string }>("POST", `${config.pageId}/feed`, { message }),
 
+  /** A photo post on the Page feed. `post_id` is the id to comment on. */
+  publishPhoto: (png: Buffer, message: string) =>
+    upload<{ id: string; post_id?: string }>(`${config.pageId}/photos`, { message }, { name: "post.png", data: png }),
+
   /** Publishes a 24-hour photo Story: upload the photo unpublished, then attach it as a Story. */
   publishStory: async (png: Buffer) => {
     const photo = await upload<{ id: string }>(`${config.pageId}/photos`, { published: "false" }, { name: "story.png", data: png });

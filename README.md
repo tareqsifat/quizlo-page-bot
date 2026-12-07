@@ -3,6 +3,7 @@
 Runs Quizlo's Facebook **Page** (not the group):
 
 - **Up to three posts a day** (Dhaka time): a question from your bank (12:30), the daily quiz schedule (17:00) and participant counts (22:45). A reminder post is available but off
+- **The schedule post is a picture** of that night's quizzes (a navy-and-gold design one day, a cream one the next), with the text as caption and no link in it. The link (`SCHEDULE_LINK`) is posted as the first comment. See `npm run schedule-image`
 - **Post wording** lives in [`templates/`](templates/README.md); edit it without touching code
 - **Answer reveal** as a comment N hours after each question
 - Missed posts are published if still useful. See `GUIDE.md`
@@ -22,6 +23,7 @@ Claude runs through the Agent SDK on your **Claude Pro plan** ($20/month of Agen
 ### 1. Install
 ```bash
 npm install
+npx playwright install chromium   # draws the schedule picture
 cp .env.example .env
 cp data/questions.sample.json data/questions.json   # then replace with real questions
 ```
@@ -93,6 +95,8 @@ Each comment is one short Haiku call. A few hundred comments a month should sit 
 | `src/run.ts` | Main loop, `--check`, `--post-now` |
 | `src/preview.ts` | Prints today's posts without publishing |
 | `src/schedule.ts` | Time slots and daily quiz post wording |
+| `src/scheduleImage.ts` | Draws the schedule picture (two styles, one per day) |
+| `src/previewSchedule.ts` | `npm run schedule-image`: draws both pictures without publishing |
 | `src/dailyQuiz.ts` | Reads quizzes from the public API |
 | `src/jobs.ts` | Publishing, reveals, comment polling |
 | `src/claude.ts` | Reply prompt + decision parsing (edit the tone rules here) |

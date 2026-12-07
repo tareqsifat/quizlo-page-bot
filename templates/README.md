@@ -16,7 +16,8 @@ says which file; `npm run preview` and `npm run check` report it too.
 | `question.txt` | Question post | `subject`, `source`, `question`, `options`, `revealTime`, `revealHours`, `appLink` |
 | `answer.txt` | Answer comment | `answer`, `explanation`, `appLink` |
 | `schedule.txt` | Tonight's quizzes | `count`, `date`, `items` |
-| `schedule-item.txt` | One quiz in `items` | `number`, `time`, `subject`, `minutes`, `url` |
+| `schedule-item.txt` | One quiz in `items` (no link here: the link goes in the comment) | `number`, `time`, `subject`, `minutes`, `url` |
+| `schedule-comment.txt` | First comment under the schedule post, with the link | `url` |
 | `reminder.txt` | Before the first quiz (off unless `REMINDER_TIME` is set) | `minutesLeft`, `subject`, `date`, `time`, `url` |
 | `wrapup.txt` | Participant counts | `total`, `items` |
 | `wrapup-item.txt` | One subject in `items` | `subject`, `participants` |

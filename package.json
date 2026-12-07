@@ -11,15 +11,18 @@
     "story-now": "tsx src/run.ts --story-now",
     "check": "tsx src/run.ts --check",
     "preview": "tsx src/preview.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "schedule-image": "tsx src/previewSchedule.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.3.318",
+    "@fontsource/noto-sans-bengali": "^5.3.1",
     "better-sqlite3": "^13.0.3",
-    "dotenv": "^18.0.9"
+    "dotenv": "^18.0.9",
+    "playwright": "^1.65.2"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^9.6.0",

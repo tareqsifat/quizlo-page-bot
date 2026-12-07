@@ -3,8 +3,10 @@ import { comments, meta, posts } from "./db.js";
 import { fb } from "./facebook.js";
 import { decideReply } from "./claude.js";
 import { renderStoryImage } from "./story.js";
+import { renderScheduleImage, scheduleStyle } from "./scheduleImage.js";
 import { fetchQuizzes } from "./dailyQuiz.js";
 import { dhakaDate } from "./time.js";
+import type { ScheduleRow } from "./scheduleImage.js";
 import { buildPost, dueSlots, type Slot } from "./schedule.js";
 import { correctLabel, formatReveal, loadQuestions, pickNext, formatQuizPost, type Question } from "./quiz.js";
 
@@ -22,6 +24,26 @@ async function publish(slot: Slot, text: string, now: number, question?: Questio
     questionJson: question ? JSON.stringify(question) : undefined,
   });
   log(`Posted ${slot.key} as ${id}`);
+}
+
+/** The schedule: a picture of tonight's quizzes with the text as caption, then the link as the first comment. */
+async function publishScheduleWithImage(slot: Slot, post: { text: string; image?: { rows: ScheduleRow[] }; comment?: string }, now: number) {
+  // Drawn before anything is published: no picture, no post (the next tick tries again).
+  const png = await renderScheduleImage(post.image!.rows, scheduleStyle(slot.date));
+  const r = await fb.publishPhoto(png, post.text);
+  const id = r.post_id ?? r.id;
+  posts.posted({ slotKey: slot.key, kind: slot.kind, dueAt: slot.dueAt, postId: id, at: now });
+  log(`Posted ${slot.key} as ${id}`);
+  for (let attempt = 1; post.comment; attempt++) {
+    try {
+      await fb.reply(id, post.comment);
+      return;
+    } catch (err) {
+      log(`[${slot.key}] link comment failed (${attempt}/3): ${message(err)}`);
+      if (attempt === 3) return log(`[${slot.key}] LINK NOT POSTED: add ${config.scheduleLink} as a comment on ${id} by hand`);
+      await new Promise((r) => setTimeout(r, 2000 * attempt));
+    }
+  }
 }
 
 const nextQuestion = () => pickNext(loadQuestions(), posts.usedQuestions());
@@ -53,6 +75,10 @@ export async function publishDue(now = Math.floor(Date.now() / 1000)) {
         posts.skipped(slot.key, slot.kind, slot.dueAt);
         log(`Skipped ${slot.key}: ${result.skip}`);
         continue;
+      }
+      if (result.image) {
+        await publishScheduleWithImage(slot, result, now);
+        return;
       }
       await publish(slot, result.text, now);
       return;

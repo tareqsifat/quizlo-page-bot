@@ -21,6 +21,7 @@ Object.assign(process.env, {
 });
 const { formatQuizPost, formatReveal } = await import("../src/quiz.js");
 const { buildPost, slotsFor } = await import("../src/schedule.js");
+const { scheduleStyle } = await import("../src/scheduleImage.js");
 const { checkTemplates, render } = await import("../src/templates.js");
 const { bnTime, dhakaUnix } = await import("../src/time.js");
 
@@ -54,6 +55,26 @@ test("the schedule lists only quizzes still to start", () => {
   assert.ok("text" in built);
   assert.ok(built.text.startsWith("🎯 আজ রাতে ১টি"));
   assert.ok(built.text.includes("রাত ৯টা · গণিত · ২০ মিনিট") && !built.text.includes("পুরনো"));
+});
+
+test("the schedule post has no link; the link is the first comment, and the picture lists the same quizzes", () => {
+  const quiz = (time: string, subject: string) => ({
+    id: 1, subject, startsAt: dhakaUnix("2026-11-30", time), closesAt: dhakaUnix("2026-11-30", time) + 1200,
+    minutes: 20, participants: 0, url: `https://example.test/${subject}`,
+  });
+  const built = buildPost("schedule", [quiz("20:00", "ক"), quiz("20:30", "খ")], "2026-11-30", dhakaUnix("2026-11-30", "17:00"));
+  assert.ok("text" in built);
+  assert.ok(!/https?:|🔗|example\.test/.test(built.text), "no link in the post");
+  assert.equal(built.comment, "👉 রেজিস্টার করে অংশ নিন: https://quizlo-bd.com/todays-quiz");
+  assert.deepEqual(built.image?.rows, [
+    { time: "রাত ৮টা", subject: "ক", minutes: 20 },
+    { time: "রাত ৮:৩০টা", subject: "খ", minutes: 20 },
+  ]);
+});
+
+test("the two picture styles take turns day by day", () => {
+  assert.notEqual(scheduleStyle("2026-11-30"), scheduleStyle("2026-12-01"));
+  assert.equal(scheduleStyle("2026-11-30"), scheduleStyle("2026-12-02"));
 });
 
 test("a switched-off slot is not scheduled", () => {

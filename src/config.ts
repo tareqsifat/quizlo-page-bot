@@ -37,6 +37,8 @@ export const config = {
   pollMinutes: Number(process.env.POLL_MINUTES ?? 3),
   postsToWatch: Number(process.env.POSTS_TO_WATCH ?? 10),
 
+  // The link in the first comment under the schedule post (the post itself carries no link).
+  scheduleLink: process.env.SCHEDULE_LINK ?? "https://quizlo-bd.com/todays-quiz",
   appLink: process.env.APP_LINK ?? "",
   templatesDir: process.env.TEMPLATES_DIR ?? "templates",
   questionsFile: process.env.QUESTIONS_FILE ?? "data/questions.json",

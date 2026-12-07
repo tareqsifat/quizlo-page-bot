@@ -6,6 +6,7 @@ export const TEMPLATES = {
   question: ["subject", "source", "question", "options", "revealTime", "revealHours", "appLink"],
   answer: ["answer", "explanation", "appLink"],
   schedule: ["count", "date", "items"],
+  "schedule-comment": ["url"],
   "schedule-item": ["number", "time", "subject", "minutes", "url"],
   reminder: ["minutesLeft", "subject", "date", "time", "url"],
   wrapup: ["total", "items"],

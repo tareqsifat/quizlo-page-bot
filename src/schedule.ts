@@ -1,6 +1,7 @@
 import { config } from "./config.js";
 import type { DailyQuiz } from "./dailyQuiz.js";
 import { render } from "./templates.js";
+import type { ScheduleRow } from "./scheduleImage.js";
 import { bn, bnTime, dhakaDate, dhakaUnix } from "./time.js";
 
 export type Kind = "question" | "schedule" | "reminder" | "wrapup" | "story";
@@ -33,7 +34,8 @@ export function dueSlots(now: number, startedAt: number): Slot[] {
     .filter((s) => s.dueAt <= now && s.dueAt >= startedAt && now - s.dueAt <= config.catchupHours * 3600);
 }
 
-export type Built = { text: string } | { wait: string } | { skip: string };
+/** A post to publish. `image` and `comment` are set for the schedule: a picture, then the link as the first comment. */
+export type Built = { text: string; image?: { rows: ScheduleRow[] }; comment?: string } | { wait: string } | { skip: string };
 
 /** The text of a daily quiz post, or why there is none (yet). */
 export function buildPost(kind: Exclude<Kind, "question" | "story">, quizzes: DailyQuiz[], date: string, now: number): Built {
@@ -41,7 +43,7 @@ export function buildPost(kind: Exclude<Kind, "question" | "story">, quizzes: Da
 
   if (kind === "schedule") {
     const upcoming = quizzes.filter((q) => q.startsAt > now);
-    return upcoming.length ? { text: formatSchedule(upcoming, date) } : { skip: "every quiz has already started" };
+    return upcoming.length ? formatSchedule(upcoming, date) : { skip: "every quiz has already started" };
   }
   if (kind === "reminder") {
     const first = quizzes[0];
@@ -59,7 +61,7 @@ export function buildPost(kind: Exclude<Kind, "question" | "story">, quizzes: Da
 const MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
 const bnDate = (date: string) => `${bn(Number(date.slice(8)))} ${MONTHS[Number(date.slice(5, 7)) - 1]}`;
 
-function formatSchedule(quizzes: DailyQuiz[], date: string): string {
+function formatSchedule(quizzes: DailyQuiz[], date: string): Extract<Built, { text: string }> {
   const items = quizzes.map((q, i) =>
     render("schedule-item", {
       number: bn(i + 1),
@@ -69,7 +71,12 @@ function formatSchedule(quizzes: DailyQuiz[], date: string): string {
       url: q.url,
     }),
   );
-  return render("schedule", { count: bn(quizzes.length), date: bnDate(date), items: items.join("\n") });
+  return {
+    text: render("schedule", { count: bn(quizzes.length), date: bnDate(date), items: items.join("\n") }),
+    // The picture lists the same quizzes, in the same order, as the text.
+    image: { rows: quizzes.map((q) => ({ time: bnTime(q.startsAt), subject: q.subject, minutes: q.minutes })) },
+    comment: render("schedule-comment", { url: config.scheduleLink }),
+  };
 }
 
 function formatReminder(q: DailyQuiz, date: string, now: number): string {
