@@ -71,3 +71,13 @@ test("an edited template applies at once and a typo is refused", () => {
   writeFileSync(join(dir, "answer.txt"), "{{anwser}}");
   assert.throws(() => checkTemplates(), /unknown \{\{anwser\}\}/);
 });
+
+test("the paper photo rotates every day and never repeats on consecutive days", async () => {
+  const { paperPhotos, photoFor } = await import("../src/card.js");
+  const photos = paperPhotos();
+  assert.equal(photos.length, 3);
+  const days = ["2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12"];
+  const picked = days.map((d) => photoFor(d, photos));
+  assert.equal(new Set(picked.slice(0, 3)).size, 3, "three days use all three photos");
+  assert.equal(picked[3], picked[0], "the fourth day starts over");
+});
