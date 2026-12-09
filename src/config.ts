@@ -37,6 +37,8 @@ export const config = {
   pollMinutes: Number(process.env.POLL_MINUTES ?? 3),
   postsToWatch: Number(process.env.POSTS_TO_WATCH ?? 10),
 
+  // Attach the question card image to the feed post ("off" posts text only).
+  cardInPost: (process.env.CARD_IN_POST ?? "on") !== "off",
   // Question card options: "auto" uses a 2x2 grid when they all fit, else one per line.
   cardOptions: (process.env.CARD_OPTIONS ?? "auto") as "auto" | "list" | "grid",
 
