@@ -38,6 +38,15 @@ export function photoFor(date: string, photos = paperPhotos()): string {
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const dataUri = (file: string, mime: string) => `data:${mime};base64,${readFileSync(file).toString("base64")}`;
 
+/**
+ * Options go in a 2x2 grid (ক খ / গ ঘ) when the widest one fits in half the text width, otherwise
+ * stacked one per line. `widths` are the options' natural one-line widths, `avail` the text width.
+ */
+export function chooseLayout(widths: number[], avail: number, gap: number): "grid" | "list" {
+  if (widths.length !== 4) return "list";
+  return Math.max(...widths) <= (avail - gap) / 2 ? "grid" : "list";
+}
+
 export function cardHtml(q: Question, photo: string, size: CardSize): string {
   const paper = PAPER[photo];
   const img = dataUri(resolve(config.templatesDir, "images", photo), "image/jpeg");
@@ -64,6 +73,9 @@ ${story ? `.band{position:absolute;left:-60px;width:1200px;height:${top}px;backg
 .paper>div{filter:blur(.3px)}
 .grain{position:absolute;inset:0;mix-blend-mode:multiply;opacity:.16;pointer-events:none}
 .q{font-weight:600;font-size:var(--fs,42px);line-height:1.38}
+.opts.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--gap,40px)}
+.opt{white-space:normal}
+.opts.measure .opt{display:inline-block;white-space:nowrap}
 .opts{margin-top:calc(var(--fs,42px) * .75)}
 .opt{font-weight:600;font-size:calc(var(--fs,42px) * .88);line-height:1.4}
 .src{margin-top:calc(var(--fs,42px) * .95);font-weight:500;font-size:calc(var(--fs,42px) * .68);line-height:1.4}
@@ -87,13 +99,25 @@ export async function renderCard(q: Question, size: CardSize = "card", date = dh
       deviceScaleFactor: story ? 1 : 2,
     });
     await page.setContent(cardHtml(q, photoFor(date), size), { waitUntil: "load" });
-    await page.evaluate(async () => {
-      await document.fonts.ready;
+    await page.evaluate(() => document.fonts.ready);
+    // Measure every option on one line, then decide between a 2x2 grid and a list.
+    const m = await page.evaluate(() => {
+      const opts = document.querySelector(".opts")!;
+      opts.classList.add("measure");
+      const widths = [...opts.children].map((o) => (o as HTMLElement).getBoundingClientRect().width);
+      opts.classList.remove("measure");
+      const p = document.getElementById("p")!;
+      const cs = getComputedStyle(p);
+      return { widths, avail: p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) };
+    });
+    const layout = config.cardOptions === "auto" ? chooseLayout(m.widths, m.avail, 40) : config.cardOptions;
+    await page.evaluate(async (grid) => {
+      if (grid) document.querySelector(".opts")!.classList.add("grid");
       // Long questions: shrink the type until everything fits inside the paper.
       const p = document.getElementById("p")!;
       let fs = 42;
       while (p.scrollHeight > p.clientHeight + 1 && fs > 24) p.style.setProperty("--fs", `${--fs}px`);
-    });
+    }, layout === "grid");
     return await page.screenshot({ type: "png" });
   } finally {
     await browser.close();

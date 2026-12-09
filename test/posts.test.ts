@@ -81,3 +81,10 @@ test("the paper photo rotates every day and never repeats on consecutive days", 
   assert.equal(new Set(picked.slice(0, 3)).size, 3, "three days use all three photos");
   assert.equal(picked[3], picked[0], "the fourth day starts over");
 });
+
+test("options use a 2x2 grid only when the widest fits in half the width", async () => {
+  const { chooseLayout } = await import("../src/card.js");
+  assert.equal(chooseLayout([200, 210, 190, 220], 600, 40), "grid"); // 220 <= 280
+  assert.equal(chooseLayout([200, 281, 190, 220], 600, 40), "list"); // 281 > 280
+  assert.equal(chooseLayout([100, 100, 100], 600, 40), "list", "only four options are gridded");
+});
