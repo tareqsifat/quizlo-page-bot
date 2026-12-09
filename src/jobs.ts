@@ -2,6 +2,7 @@ import { config } from "./config.js";
 import { comments, meta, posts } from "./db.js";
 import { fb } from "./facebook.js";
 import { decideReply } from "./claude.js";
+import { renderCard } from "./card.js";
 import { renderStoryImage } from "./story.js";
 import { fetchQuizzes } from "./dailyQuiz.js";
 import { dhakaDate } from "./time.js";
@@ -11,8 +12,20 @@ import { correctLabel, formatReveal, loadQuestions, pickNext, formatQuizPost, ty
 const log = (...a: unknown[]) => console.log(new Date().toISOString(), ...a);
 const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
+/** The question with its card image; plain text if the image cannot be made or uploaded. */
+async function publishQuestion(text: string, question: Question) {
+  if (config.cardInPost) {
+    try {
+      return await fb.publishPhoto(text, await renderCard(question));
+    } catch (err) {
+      log(`Card image failed, posting text only: ${message(err)}`);
+    }
+  }
+  return fb.publishPost(text);
+}
+
 async function publish(slot: Slot, text: string, now: number, question?: Question) {
-  const { id } = await fb.publishPost(text);
+  const { id } = question ? await publishQuestion(text, question) : await fb.publishPost(text);
   posts.posted({
     slotKey: slot.key,
     kind: slot.kind,

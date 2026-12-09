@@ -22,3 +22,9 @@ says which file; `npm run preview` and `npm run check` report it too.
 | `wrapup-item.txt` | One subject in `items` | `subject`, `participants` |
 
 Times read like `রাত ৯টা` or `রাত ৯:৩০টা`, so `{{revealTime}}য়` reads `রাত ৮:৩০টায়`.
+
+## Question card images
+
+`src/card.ts` prints the question on the blank paper photos in `templates/images/paper-*.jpg`. The photo changes every day (3 photos, in turn), and `reference.jpg` is the look to match. It needs Chromium: run `npx playwright-core install chromium`, or set `CHROMIUM_PATH`. `npm run samples` writes examples to `samples/`.
+
+The question post carries its card as a photo, with `question.txt` as the caption. If the card cannot be made or uploaded, the post goes out as text only. `CARD_IN_POST=off` turns the card off. Comments and the answer reveal use the same post as before.

@@ -37,6 +37,11 @@ export const config = {
   pollMinutes: Number(process.env.POLL_MINUTES ?? 3),
   postsToWatch: Number(process.env.POSTS_TO_WATCH ?? 10),
 
+  // Attach the question card image to the feed post ("off" posts text only).
+  cardInPost: (process.env.CARD_IN_POST ?? "on") !== "off",
+  // Question card options: "auto" uses a 2x2 grid when they all fit, else one per line.
+  cardOptions: (process.env.CARD_OPTIONS ?? "auto") as "auto" | "list" | "grid",
+
   appLink: process.env.APP_LINK ?? "",
   templatesDir: process.env.TEMPLATES_DIR ?? "templates",
   questionsFile: process.env.QUESTIONS_FILE ?? "data/questions.json",
@@ -47,6 +52,8 @@ const optionalTimes = [config.scheduleTime, config.reminderTime, config.wrapupTi
 for (const t of [...config.questionTimes, ...optionalTimes]) {
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) throw new Error(`Bad time "${t}" in .env (use HH:MM, 24-hour)`);
 }
+
+if (!["auto", "list", "grid"].includes(config.cardOptions)) throw new Error(`CARD_OPTIONS must be "auto", "list" or "grid"`);
 
 if (!["approve", "auto", "off"].includes(config.replyMode)) {
   throw new Error(`REPLY_MODE must be "approve", "auto" or "off"`);
