@@ -75,6 +75,7 @@ ${story ? `.band{position:absolute;left:-60px;width:1200px;height:${top}px;backg
 .q{font-weight:600;font-size:var(--fs,42px);line-height:1.38}
 .opts.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--gap,40px)}
 .opt{white-space:normal}
+.opts:not(.grid) .opt + .opt{margin-top:calc(var(--fs,42px) * .32)}
 .opts.measure .opt{display:inline-block;white-space:nowrap}
 .opts{margin-top:calc(var(--fs,42px) * .75)}
 .opt{font-weight:600;font-size:calc(var(--fs,42px) * .88);line-height:1.4}
