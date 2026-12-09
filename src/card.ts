@@ -59,8 +59,8 @@ ${story ? `.band{position:absolute;left:-60px;width:1200px;height:${top}px;backg
 .photo{position:absolute;left:${story ? left : 0}px;top:${story ? top : 0}px;width:${PHOTO.w}px;height:${PHOTO.h}px;
   background:url(${img}) 0 0/100% 100%;${story ? `transform:scale(${scale});transform-origin:0 0;-webkit-mask-image:linear-gradient(transparent 0,#000 16%);` : ""}}
 .paper{position:absolute;left:${paper.x}px;top:${paper.y}px;width:${paper.w}px;height:${paper.h}px;
-  padding:0 ${Math.round(paper.w * 0.04)}px 0 ${Math.round(paper.w * 0.105)}px;padding-top:${Math.round(paper.h * 0.045)}px;display:flex;flex-direction:column;justify-content:center;
-  font-family:N,"Noto Sans Bengali",sans-serif;color:#161616;letter-spacing:0;mix-blend-mode:multiply;text-wrap:pretty}
+  padding:0 ${Math.round(paper.w * 0.012)}px 0 ${Math.round(paper.w * 0.105)}px;padding-top:${Math.round(paper.h * 0.035)}px;display:flex;flex-direction:column;justify-content:center;
+  font-family:N,"Noto Sans Bengali",sans-serif;color:#1d1d1d;letter-spacing:0;mix-blend-mode:multiply;text-wrap:pretty}
 .paper>div{filter:blur(.3px)}
 .grain{position:absolute;inset:0;mix-blend-mode:multiply;opacity:.16;pointer-events:none}
 .q{font-weight:600;font-size:var(--fs,42px);line-height:1.38}
